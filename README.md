@@ -103,6 +103,12 @@ In single-invoice mode the frontend:
 
 ---
 
+## Architecture
+
+![Architecture diagram](docs/architecture.png)
+
+---
+
 ## Features
 
 - Upload a single invoice (`.txt` or `.pdf`) or a batch for a quick accuracy test
@@ -134,6 +140,8 @@ In single-invoice mode the frontend:
 │   ├── index.html
 │   ├── script.js
 │   └── style.css
+├── docs/
+│   └── architecture.png # Architecture diagram
 ├── .env.example         # GROQ_API_KEY template
 ├── pyproject.toml
 └── uv.lock
