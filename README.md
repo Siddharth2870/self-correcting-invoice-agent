@@ -23,7 +23,7 @@ invoice text ──▶ LLM extraction ──▶ validate ──▶ passed? ─�
 
 ### 1. Strict extraction
 
-The model (Groq-hosted `openai/gpt-oss-120b`, `temperature=0`) is asked to return strict JSON:
+The model (`temperature=0`, called through an OpenAI-compatible chat completions API) is asked to return strict JSON:
 
 ```json
 {
@@ -117,7 +117,7 @@ In single-invoice mode the frontend:
 ## Tech stack
 
 - **Backend:** Python 3.12, FastAPI, Pydantic, Uvicorn
-- **LLM:** OpenAI Python SDK pointed at Groq (`openai/gpt-oss-120b`)
+- **LLM:** OpenAI Python SDK against an OpenAI-compatible API (this project uses Groq's API, configured in `backend/extractor.py`)
 - **PDF parsing:** `pdfplumber`
 - **Frontend:** Vanilla HTML / CSS / JavaScript (served as static files by FastAPI)
 
@@ -145,7 +145,7 @@ In single-invoice mode the frontend:
 
 - Python 3.12+
 - [`uv`](https://docs.astral.sh/uv/) (recommended) or `pip`
-- A free [Groq API key](https://console.groq.com/keys)
+- An API key for an OpenAI-compatible LLM provider. This project is wired to Groq's API (free keys at [console.groq.com/keys](https://console.groq.com/keys)); to use a different provider, point the `OpenAI` client in `backend/extractor.py` at its base URL, model, and key.
 
 ### Setup
 
@@ -215,7 +215,6 @@ Multipart upload with one or more `files` fields. Processes invoices sequentiall
 - Failure to parse the model's output is retried as a fixable error.
 - `fixed` math errors are handled by recomputing `line_total` from quantity × unit price, as instructed in the correction prompt.
 - Document-level inconsistencies (e.g., line items vs. printed subtotal) are surfaced as flags rather than modified.
-- `.env` is gitignored — never commit your API key.
 
 ## License
 
