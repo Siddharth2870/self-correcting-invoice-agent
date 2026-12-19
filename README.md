@@ -1,8 +1,15 @@
 # Invoice Extraction Agent
 
-A small full-stack web app that extracts structured data from messy invoices (`.txt` or `.pdf`) using an LLM — and **catches its own mistakes, corrects them, and tells you when something still needs a human**.
+A self-correcting invoice agent: a full-stack web app that extracts structured data from messy invoices (`.txt` or `.pdf`) using an LLM — then **validates its own output, fixes its own mistakes, and flags anything that still needs a human**.
 
-The core idea: one-shot LLM extraction is brittle. Instead of trusting the first answer, the backend validates it against the schema and invoice math, and if something doesn't add up, it feeds the exact error back to the model and retries. What makes it interesting is how it separates *fixable mistakes* from *document-level ambiguities* that should never be silently "fixed".
+The core idea: one-shot LLM extraction is brittle. Instead of trusting the first answer, the agent checks its extraction against the schema and invoice math whenever it runs. If something doesn't add up, it feeds the exact error back to the model and retries until the result is valid. What makes it interesting is how it separates *fixable mistakes* from *document-level ambiguities* that should never be silently "fixed".
+
+In practice, the agent runs a closed loop on every invoice:
+
+1. **Extract** structured JSON from the raw invoice text
+2. **Validate** it against the schema and arithmetic rules
+3. **Reflect & retry** with a targeted correction prompt if anything is fixable
+4. **Escalate** to a human when the document itself is ambiguous or inconsistent
 
 ---
 
