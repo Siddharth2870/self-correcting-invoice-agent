@@ -1,6 +1,6 @@
-# Invoice Extraction Agent
+# Self-Correcting Invoice Agent
 
-A self-correcting invoice agent: a full-stack web app that extracts structured data from messy invoices (`.txt` or `.pdf`) using an LLM — then **validates its own output, fixes its own mistakes, and flags anything that still needs a human**.
+A full-stack web app that extracts structured data from messy invoices (`.txt` or `.pdf`) using an LLM — then **validates its own output, fixes its own mistakes, and flags anything that still needs a human**.
 
 The core idea: one-shot LLM extraction is brittle. Instead of trusting the first answer, the agent checks its extraction against the schema and invoice math whenever it runs. If something doesn't add up, it feeds the exact error back to the model and retries until the result is valid. What makes it interesting is how it separates *fixable mistakes* from *document-level ambiguities* that should never be silently "fixed".
 
@@ -71,11 +71,11 @@ The loop runs the initial extraction plus up to `max_retries=2` corrections. Unp
 
 ### 4. Deterministic re-derivation after correction
 
-When a correction fixes a subtotal, the previously printed tax and total are stale (they were computed from the erroneous subtotal). Rather than trusting the model to redo arithmetic consistently, the backend recomputes them in code (`_rederive_derived_amounts`):
+After any successful correction, values that were derived from the first attempt (such as tax computed from an erroneous subtotal) can be stale. Rather than trusting the model to redo arithmetic consistently, the backend recomputes them in code (`_rederive_derived_amounts`):
 
-- Preserves the document's implied tax rate: `tax_rate = baseline_tax / baseline_subtotal`
+- Preserves the document's implied tax rate from the baseline attempt: `tax_rate = baseline_tax / baseline_subtotal` (when the baseline subtotal is positive and a tax amount is present)
 - `tax_amount = round(subtotal × tax_rate, 2)`
-- `total_amount = round(subtotal + tax + shipping − discount, 2)`
+- `total_amount = round(subtotal + tax + shipping − discount, 2)` (when a total was extracted)
 
 This makes corrected results identical on every run.
 
@@ -142,7 +142,10 @@ In single-invoice mode the frontend:
 │   └── style.css
 ├── docs/
 │   └── architecture.png # Architecture diagram
-├── .env.example         # GROQ_API_KEY template
+├── .env.example         # Environment variable template
+├── .gitignore
+├── .python-version
+├── main.py
 ├── pyproject.toml
 └── uv.lock
 ```
@@ -163,8 +166,10 @@ uv sync
 
 # 2. Configure the API key
 cp .env.example .env
-# then edit .env and set GROQ_API_KEY=...
+# then edit .env and fill in the API key for your provider
 ```
+
+`.env.example` shows the variable name expected by the bundled Groq configuration; adjust it if you switch providers.
 
 ### Run
 
@@ -221,9 +226,5 @@ Multipart upload with one or more `files` fields. Processes invoices sequentiall
 
 - Batch extraction runs sequentially, not concurrently.
 - Failure to parse the model's output is retried as a fixable error.
-- `fixed` math errors are handled by recomputing `line_total` from quantity × unit price, as instructed in the correction prompt.
+- Line-item math errors are corrected by the model during retry: the correction prompt instructs it to recompute `line_total` as `quantity × unit_price`.
 - Document-level inconsistencies (e.g., line items vs. printed subtotal) are surfaced as flags rather than modified.
-
-## License
-
-No license specified.
