@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<title>Invoice Extraction Agent</title>
+<link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>Invoice Extraction Agent</h1>
+      <p class="subtitle">Extracts structured data from messy invoices — and corrects itself when it's wrong.</p>
+    </header>
+
+    <div class="mode-toggle">
+      <button id="mode-single" class="mode-btn active">Single Invoice</button>
+      <button id="mode-batch" class="mode-btn">Batch Test</button>
+    </div>
+
+    <div id="single-mode" class="upload-section">
+      <label for="single-input" class="dropzone">
+        <span>Drop an invoice here or click to upload</span>
+        <input type="file" id="single-input" accept=".txt,.pdf" hidden />
+      </label>
+      <div id="single-results" class="results"></div>
+    </div>
+
+    <div id="batch-mode" class="upload-section hidden">
+      <label for="batch-input" class="dropzone">
+        <span>Select multiple invoices (Ctrl/Cmd+click)</span>
+        <input type="file" id="batch-input" accept=".txt,.pdf" multiple hidden />
+      </label>
+      <div id="batch-results" class="results"></div>
+    </div>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>
